@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Lifelines · PrimeCrew Software</title>
+  <meta name="description" content="A gentle, private visualization of the people in your life as glowing lifelines in a night sky." />
+  <meta name="application-name" content="Lifelines" />
+  <meta name="author" content="PrimeCrew Software" />
+  <meta name="publisher" content="PrimeCrew Software" />
+  <meta name="theme-color" content="#070b18" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <main id="stage" aria-label="Lifelines visualization">
+      <canvas id="sky" role="img" aria-label="Animated night sky with a glowing line for each person"></canvas>
+
+      <div id="controls" class="controls" role="toolbar" aria-label="Playback">
+        <button id="btn-play" class="icon-btn" title="Play / pause (Space)" aria-label="Pause"><span class="i-pause"></span></button>
+        <button id="btn-replay" class="icon-btn" title="Replay from the beginning" aria-label="Replay"><span class="i-replay">↺</span></button>
+        <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Timeline" />
+        <span id="readout" class="readout">—</span>
+        <label class="speed" title="Speed">
+          <select id="speed" aria-label="Speed"><option value="0.2">0.2×</option><option value="0.3">0.3×</option><option value="0.4">0.4×</option><option value="0.5">0.5×</option><option value="0.6">0.6×</option><option value="0.7">0.7×</option><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1.0" selected>1.0×</option><option value="1.1">1.1×</option><option value="1.2">1.2×</option><option value="1.3">1.3×</option><option value="1.4">1.4×</option><option value="1.5">1.5×</option><option value="1.6">1.6×</option><option value="1.7">1.7×</option><option value="1.8">1.8×</option><option value="1.9">1.9×</option><option value="2.0">2.0×</option></select>
+        </label>
+        <button id="btn-export-open" class="icon-btn" title="Save an image or video (E)" aria-label="Save an image or video"><span aria-hidden="true">⤓</span></button>
+        <button id="btn-panel" class="icon-btn" title="Show / hide the panel" aria-label="Toggle panel" aria-expanded="true">☰</button>
+      </div>
+
+      <section id="get-started" class="get-started" aria-labelledby="gs-title" hidden>
+        <div class="gs-card">
+          <button id="gs-close" class="icon-btn subtle gs-close" aria-label="Close" title="Close">✕</button>
+          <h2 id="gs-title">Welcome to Lifelines</h2>
+          <p>The people in your life as glowing lines in a night sky. Everything stays on this device.</p>
+          <button id="gs-me" class="btn primary wide">Start with me</button>
+          <button id="gs-example" class="btn wide">See the example <span class="muted">(example data, not a real family)</span></button>
+          <button id="gs-import" class="btn wide">Import a file…</button>
+          <p class="hint">You can change your mind any time under <i>Your data</i>.</p>
+        </div>
+      </section>
+    </main>
+
+    <aside id="panel" aria-label="Your sky">
+      <header class="panel-head">
+        <div>
+          <h1>Family Lifelines</h1>
+          <p class="tag">Some walk with you for a while. Others stay in your sky forever.</p>
+          <div class="save-row">
+            <span id="save-status" class="save-status">Saved on this device</span>
+            <span aria-hidden="true">·</span>
+            <button id="btn-backup" class="link-btn" type="button" title="Download your family and settings as a JSON file">Back up</button>
+            <button id="btn-undo-replace" class="link-btn undo" type="button" hidden>Undo</button>
+          </div>
+        </div>
+        <button id="btn-close" class="icon-btn subtle" aria-label="Hide panel" title="Hide panel">✕</button>
+      </header>
+
+      <div class="panel-body">
+        <div id="sample-note" class="note" hidden>You’re looking at <b>example data</b>, not a real family. Edit them, or start fresh with your own.</div>
+        <div id="backup-nudge" class="note nudge" role="status" hidden>
+          Your sky is saved only in this browser. A backup file keeps it safe if browser data is cleared.
+          <div class="row"><button id="btn-nudge-backup" class="btn small">Back up now</button><button id="btn-nudge-dismiss" class="btn small subtle">Not now</button></div>
+        </div>
+
+        <details open class="section" id="sec-people">
+          <summary>The people in your sky</summary>
+          <label>Whose story<select id="set-storyOf"></select></label>
+          <p id="story-hint" class="hint">Tell the same sky from someone else’s point of view. They move to the center and ages count from their birth year.</p>
+          <ul id="people" class="people"></ul>
+          <button id="btn-add" class="btn primary wide">＋ Add someone</button>
+          <p class="hint">With the family-tree layout, the sky arranges itself. In manual layout, this list order is left → right (use ← →). Friends are optional.</p>
+          <details class="help" id="help">
+            <summary>How this works</summary>
+            <ul>
+              <li><b>Born / Joined my sky.</b> A line starts in the year someone was born. For a partner, friend or anyone who came along later, <i>Joined my sky</i> is the year they arrived in your life. Leave it empty if they were there from the start.</li>
+              <li><b>Left my sky.</b> Choose <i>Drifted apart</i> and add the year your paths parted. Their line thins and moves away to the side, out of the sky, fading as it goes. If you found each other again, choose <i>Reconnected</i> and add the year they came back.</li>
+              <li><b>Passed away.</b> In the year of passing their line ends and rises into the sky as a star. It stays there for the rest of the story.</li>
+              <li><b>Other parent.</b> On a child’s card you can choose the child’s other parent. Before the birth, both parents’ lines lean a little toward each other, and the child’s line grows out from between them (<i>Parents’ lines join</i> in Look &amp; feel sets how much; 0 turns it off). <i>Automatic</i> picks the partner who was in your sky in the child’s birth year. Your own line grows out of Mom’s and Dad’s the same way.</li>
+              <li><b>Kinship lines.</b> Faint dashed lines join stars who were family: children to both parents, partners to each other. Pets are family too: each pet is joined to you (or to the person it is related through). At the end they also reach the people still here, so the family closes as one constellation.</li>
+              <li><b>Whose story.</b> Retells the whole sky from someone else’s point of view. That person moves to the center, ages count from their birth, and everyone else is placed around them as their parents, partners, children and so on. They need a birth year, and real names make the labels read well from every point of view.</li>
+              <li><b>Imagined years.</b> Turn on <i>Show years after today as imagined</i> (Look &amp; feel) and anything after today is drawn with dashed, fainter lines.</li>
+              <li><b>Closing words.</b> Pick a ready-made title and line under <i>Closing words &amp; caption</i>, or write your own.</li>
+            </ul>
+          </details>
+        </details>
+
+        <details class="section" id="sec-story">
+          <summary>Story &amp; timing</summary>
+          <div class="grid3">
+            <label>First year<input id="set-start" type="number" placeholder="auto" min="1800" max="2200" /></label>
+            <label>Today (year)<input id="set-present" autocomplete="off" type="number" min="1900" max="2200" /></label>
+            <label>End year<input id="set-endYear" type="number" min="1800" /></label>
+          </div>
+          <p class="hint">The end year defaults to the present and can go up to 60 years ahead. The story slows gently as it arrives there.</p>
+          <label class="check"><input id="set-autoPacing" type="checkbox" /> Slow down around births, passings and returns</label>
+          <div id="speed-row"><label class="range">Speed <input id="set-speed" type="range" min="0.2" max="2" step="0.1" /> <span id="speed-val"></span></label></div>
+          <label class="check"><input id="set-fitDuration" type="checkbox" /> Fit to a total length (instead of the speed setting)</label>
+          <div id="fit-row" class="grid2"><label>Total length (seconds)<input id="set-fitSeconds" type="number" min="10" max="300" step="1" /></label><span></span></div>
+          <p id="duration-info" class="hint"></p>
+          <label class="check"><input id="set-finaleZoom" type="checkbox" /> End with the whole sky</label>
+          <label class="check"><input id="set-endFade" type="checkbox" /> Fade out at the very end</label>
+          <div class="grid2">
+            <label>Fade color<input id="set-fadeColor" type="color" /></label>
+            <label>Fade length (s)<input id="set-fadeSeconds" type="number" min="0.5" max="10" step="0.5" /></label>
+          </div>
+          <label>Layout<select id="set-layout"><option value="auto">Family tree (auto)</option><option value="manual">Manual order (list order)</option></select></label>
+          <p class="hint">Family tree: you in the center, Mom’s side on the left, Dad’s side on the right, partner and kids nearby, friends in the outer lanes.</p>
+        </details>
+
+        <details class="section" id="sec-caption">
+          <summary>Closing words &amp; caption</summary>
+          <label>Closing words<select id="closing-preset"></select></label>
+          <p class="hint">Pick a ready-made pair to fill in the title and line below, then change the words however you like.</p>
+          <label>Closing title <span class="muted">(large, optional)</span><input id="set-closingTitle" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Still part of the sky" /></label>
+          <label>Closing line <span class="muted">(the caption, one line per row)</span><textarea id="set-caption" rows="3" maxlength="300"></textarea></label>
+          <label>Show caption<select id="set-captionMode"><option value="end">Over the sky at the end</option><option value="after">After the fade-out</option><option value="always">Always</option><option value="off">None</option></select></label>
+          <div id="caption-after" class="grid3">
+            <label>Fade in (s)<input id="set-captionFadeIn" type="number" min="0" max="10" step="0.5" /></label>
+            <label>Hold (s)<input id="set-captionHold" type="number" min="1" max="30" step="0.5" /></label>
+            <label>Fade out (s)<input id="set-captionFadeOut" type="number" min="0" max="10" step="0.5" /></label>
+          </div>
+          <div class="grid3">
+            <label>Font<select id="set-captionFont"><option value="serif">Elegant serif</option><option value="classic">Classic (Georgia)</option><option value="sans">Clean sans</option><option value="rounded">Rounded</option><option value="script">Script</option><option value="mono">Typewriter</option></select></label>
+            <label>Weight<select id="set-captionWeight"><option value="light">Light</option><option value="regular">Regular</option><option value="bold">Bold</option></select></label>
+            <label>Color<input id="set-captionColor" type="color" /></label>
+          </div>
+          <div class="grid3">
+            <label>Align<select id="set-captionAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+            <label>Effect<select id="set-captionEffect"><option value="none">None</option><option value="shadow">Shadow</option><option value="glow">Glow</option></select></label>
+            <label class="check" style="padding-top:18px"><input id="set-captionItalic" type="checkbox" /> Italic</label>
+          </div>
+          <label class="range">Size <input id="set-captionSize" type="range" min="0.4" max="2.5" step="0.05" /></label>
+          <label class="range">Position <input id="set-captionY" type="range" min="5" max="95" step="1" /></label>
+          <button id="btn-caption-auto" class="btn small subtle">Automatic position</button>
+        </details>
+
+        <details class="section" id="sec-look">
+          <summary>Look &amp; feel</summary>
+          <label>Palette<select id="set-theme"></select></label>
+          <label class="range">Glow <input id="set-glow" type="range" min="0" max="2" step="0.05" /></label>
+          <label class="range">Background stars <input id="set-starDensity" type="range" min="0.2" max="2.5" step="0.05" /></label>
+          <label class="range">Name size <input id="set-labelScale" type="range" min="0.6" max="1.6" step="0.05" /></label>
+          <label class="range">Trail length <input id="set-linePersist" type="range" min="0" max="1" step="0.05" title="How far below today the lines stay bright" /></label>
+          <label class="range">Ruler brightness <input id="set-axisOpacity" type="range" min="0" max="2" step="0.05" title="How bright the age ruler at the side is. 100% is the original look" /></label>
+          <div class="checks">
+            <label class="check"><input id="set-showLabels" type="checkbox" /> Names</label>
+            <label class="check"><input id="set-showDetails" type="checkbox" /> Ages &amp; years under names</label>
+            <label class="check"><input id="set-showScale" type="checkbox" /> Age ruler</label>
+            <label class="check"><input id="set-shootingStars" type="checkbox" /> Shooting stars</label>
+            <label class="check"><input id="set-reduceMotion" type="checkbox" /> Reduce motion</label>
+            <label class="check"><input id="set-showFriends" type="checkbox" /> Show friends</label>
+            <label class="check"><input id="set-friendsFly" type="checkbox" /> Friends fly in from the side</label>
+            <label class="check" title="Faint dashed lines between family among the stars"><input id="set-kinshipLines" type="checkbox" /> Kinship lines</label>
+          </div>
+          <label class="check"><input id="set-imaginedFuture" type="checkbox" /> Show years after today as imagined (dashed, fainter lines)</label>
+          <label class="range" title="At a birth, both parents' lines lean a little toward each other and the child's line grows out from between them. 0 = off">Parents’ lines join <input id="set-parentsJoin" type="range" min="0" max="1" step="0.05" /></label>
+          <label class="range">Sway <input id="set-sway" type="range" min="0" max="2" step="0.05" title="How much the lines weave around their place. 0 = still" /></label>
+          <p class="hint">Sway lets lines weave gently around their place (friends and children a little more). It stays still with <i>Reduce motion</i>. “Today” is set under Story &amp; timing.</p>
+          <label>Ruler shows<select id="set-scaleMode"><option value="age">My age</option><option value="year">Calendar year</option><option value="both">Both</option></select></label>
+          <button id="btn-recolor" class="btn wide subtle">Use palette colors for everyone</button>
+        </details>
+
+        <details class="section" id="sec-music">
+          <summary>Music</summary>
+          <label>Sound<select id="set-musicSource"><option value="none">None</option><option value="ambient">Built-in ambient (made in your browser)</option><option value="file">My own audio file</option></select></label>
+          <label class="check"><input id="set-chimes" type="checkbox" /> Chimes on star appearance</label>
+          <p id="sound-hint" class="hint">The built-in ambient pad and the chimes are generated on this device, so there is no file to choose. They go into exported videos too.</p>
+          <div class="row between" id="music-file-row">
+            <span id="music-name" class="music-name">No music chosen</span>
+            <button id="btn-music" class="btn small">Choose audio…</button>
+            <button id="btn-music-clear" class="btn small subtle" hidden>Remove</button>
+            <input id="file-music" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden />
+          </div>
+          <label class="range">Volume <input id="set-musicVolume" type="range" min="0" max="1" step="0.01" /></label>
+          <label class="check"><input id="set-musicLoop" type="checkbox" /> Loop if shorter than the story</label>
+          <div class="grid3">
+            <label>Start at (s)<input id="set-musicOffset" type="number" min="0" step="0.5" /></label>
+            <label>Fade in (s)<input id="set-musicFadeIn" type="number" min="0" max="20" step="0.5" /></label>
+            <label>Fade out (s)<input id="set-musicFadeOut" type="number" min="0" max="20" step="0.5" /></label>
+          </div>
+          <label>Music ends<select id="set-musicEnd"><option value="end">At the very end</option><option value="fade">When the sky has faded</option></select></label>
+          <p class="hint">Plays with the story and goes into exported videos. Longer tracks are trimmed and fade to silence right at the end. The file stays on this device.</p>
+        </details>
+
+        <details class="section" id="sec-share">
+          <summary>Render size &amp; export</summary>
+          <label>Shape<select id="set-aspect"><option value="landscape">Landscape (16:9)</option><option value="vertical">Vertical 9:16 (phones, Stories, Reels)</option><option value="other">Other size…</option></select></label>
+          <label>Render size <span class="muted">(used for image and video)</span><select id="set-renderPreset"></select></label>
+          <p id="size-note" class="hint"></p>
+          <div id="custom-size" class="custom-size" hidden>
+            <label>Width<input id="set-customW" type="number" min="320" max="3840" step="2" /></label>
+            <span class="times">×</span>
+            <label>Height<input id="set-customH" type="number" min="320" max="3840" step="2" /></label>
+            <label class="check lock" title="Keep the shape when changing one side"><input id="set-customLock" type="checkbox" /> Lock</label>
+          </div>
+          <div id="size-info" class="size-info"></div>
+          <label class="check"><input id="set-showFrame" type="checkbox" /> Show the frame on the canvas</label>
+          <label>Video method<select id="set-encoder"></select></label>
+          <div class="grid2">
+            <label>Frame rate<select id="set-videoFps"><option value="24">24 fps</option><option value="30">30 fps</option><option value="60">60 fps</option></select></label>
+            <label>Quality<select id="set-videoQuality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          </div>
+          <details class="adv" id="adv-video">
+            <summary>Advanced</summary>
+            <label>Pixel format <span class="muted">(frame-by-frame method)</span><select id="set-pixFmt"><option value="yuv420p">yuv420p · limited range (most compatible)</option><option value="yuvj420p">yuvj420p · full range (faster)</option></select></label>
+            <div class="adv-box">
+              <div class="adv-title">Native ffmpeg (frames package)</div>
+              <p class="hint">The in-browser encoders don’t use ffmpeg. If you have ffmpeg installed, export a frames package and encode it with these options. It includes encode.sh and encode.bat.</p>
+              <label>Preset<select id="ff-preset"><option value="">Custom</option></select></label>
+              <div class="grid3">
+                <label>Container<select id="ff-container"><option>mp4</option><option>mov</option><option>webm</option><option>mkv</option></select></label>
+                <label>Video codec<select id="ff-vcodec"><option>libx264</option><option>libx265</option><option>libvpx-vp9</option><option>libaom-av1</option><option>prores_ks</option></select></label>
+                <label>CRF<input id="ff-crf" type="number" min="0" max="63" /></label>
+              </div>
+              <div class="grid3">
+                <label>Speed preset<select id="ff-speed"></select></label>
+                <label>Pixel format<select id="ff-pixFmt"><option>yuv420p</option><option>yuv422p</option><option>yuv444p</option><option>yuv420p10le</option></select></label>
+                <label>Frames as<select id="set-frameFmt"><option value="jpg">JPEG 95%</option><option value="png">PNG (lossless)</option></select></label>
+              </div>
+              <div class="grid3">
+                <label>Audio codec<select id="ff-acodec"><option>aac</option><option>libopus</option><option>libmp3lame</option><option>pcm_s16le</option></select></label>
+                <label>Audio kbps<input id="ff-abitrate" type="number" min="32" max="512" step="16" /></label>
+                <label class="check" style="padding-top:18px"><input id="ff-faststart" type="checkbox" /> faststart</label>
+              </div>
+              <label>Extra ffmpeg arguments<input id="ff-extra" type="text" placeholder="e.g. -tune film -x264-params keyint=60" spellcheck="false" /></label>
+              <ul id="ff-issues" class="errors"></ul>
+              <label>Equivalent command<textarea id="ff-command" rows="4" readonly spellcheck="false"></textarea></label>
+              <div class="row">
+                <button id="btn-ff-copy" class="btn small">Copy command</button>
+                <button id="btn-ff-reset" class="btn small subtle">Reset to defaults</button>
+              </div>
+              <button id="btn-frames" class="btn wide">Export frames + audio + ffmpeg script (.zip)</button>
+              <p id="frames-hint" class="hint"></p>
+            </div>
+          </details>
+          <p id="size-warn" class="hint warn" hidden></p>
+          <div class="row">
+            <button id="btn-png" class="btn">Save image</button>
+            <button id="btn-video" class="btn">Export video</button>
+          </div>
+          <p id="video-hint" class="hint"></p>
+          <p id="opus-hint" class="hint warn" hidden></p>
+        </details>
+
+        <details class="section" id="sec-data">
+          <summary>Your data</summary>
+          <div class="row">
+            <button id="btn-sample" class="btn">Load example family</button>
+            <button id="btn-fresh" class="btn">Start fresh</button>
+          </div>
+          <div class="row">
+            <button id="btn-export" class="btn">Export JSON</button>
+            <button id="btn-import" class="btn">Import JSON</button>
+            <input id="file-import" type="file" accept="application/json,.json" hidden />
+          </div>
+          <div class="row">
+            <button id="btn-export-settings" class="btn small">Settings → .json</button>
+            <button id="btn-export-ini" class="btn small">Settings → .ini</button>
+            <button id="btn-import-settings" class="btn small">Import settings</button>
+            <input id="file-settings" type="file" accept=".json,.ini,application/json,text/plain" hidden />
+          </div>
+          <p class="hint">“Export JSON” saves your family and settings. Settings files hold only the look, size and export options. Music is never included.</p>
+        </details>
+
+        <details class="help" id="about">
+          <summary>About</summary>
+          <p class="about-name">Lifelines <span class="app-version">v1.6.3</span></p>
+          <p class="about-by">by PrimeCrew Software</p>
+          <p>A private visualization of the people in your life as glowing lifelines in a night sky.</p>
+          <p>Nothing leaves your browser.</p>
+          <p>© 2026 PrimeCrew Software</p>
+        </details>
+      </div>
+
+      <footer class="panel-foot">
+        <span class="foot-privacy">🔒 Nothing leaves your browser. Your family is saved only on this device.</span>
+        <span class="app-brand">Lifelines <span class="app-version">v1.6.3</span> · PrimeCrew Software</span>
+      </footer>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 1.6.3: export progress lives outside the panel, so it stays visible with the panel closed -->
+  <div id="rec" class="rec rec-overlay" role="status" aria-live="polite" hidden>
+    <div class="row between"><span id="rec-text">Recording…</span><button id="btn-rec-cancel" class="btn small subtle">Cancel</button></div>
+    <div class="bar"><span id="rec-bar"></span></div>
+    <p class="hint">Please keep this page open until it finishes.</p>
+  </div>
+
+  <dialog id="confirm-replace" class="confirm" aria-labelledby="cr-title" aria-describedby="cr-text">
+    <h2 id="cr-title">Replace your current sky?</h2>
+    <p id="cr-text">Back it up first. <span id="cr-what"></span></p>
+    <div class="row">
+      <button id="cr-backup" class="btn" type="button">Back up</button>
+      <button id="cr-replace" class="btn primary" type="button">Replace</button>
+      <button id="cr-cancel" class="btn subtle" type="button">Cancel</button>
+    </div>
+    <p class="hint">You can also undo it afterwards with <i>Undo</i> at the top of the panel.</p>
+  </dialog>
+
+  <!-- Plain scripts (not ES modules) so this works when opened directly from disk. -->
+  <script src="js/util.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/ffmpegcmd.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/kin.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="vendor/mp4-muxer.js"></script>
+  <script src="vendor/webm-muxer.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

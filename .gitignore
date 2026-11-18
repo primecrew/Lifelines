@@ -1,0 +1,14 @@
+.venv/
+node_modules/
+tests/out/
+__pycache__/
+
+# secrets / local environment (never commit)
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+venv/
