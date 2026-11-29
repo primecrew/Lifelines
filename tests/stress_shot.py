@@ -3,7 +3,7 @@ import base64
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1200, "height": 800})
-    pg.goto("http://localhost:8765/index.html"); pg.wait_for_timeout(800)
+    pg.goto("http://localhost:8765/index.html?editor=1"); pg.wait_for_timeout(800)
     pg.evaluate("""(() => { const M = FL.model; const L = [
       ['Margaret','Grandma',1931,2015],['Harold','Grandpa',1928,2008],['Eleanor','Grandma',1935,2020],['Walter','Grandpa',1930,2016],
       ['Catherine','Mom',1958,null],['Robert','Dad',1955,2019],['Alexander','Me',1985,null],['Sophia','Wife',1987,null],

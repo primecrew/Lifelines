@@ -210,7 +210,7 @@
   /** Update one card in place (keeps focus), then refresh the sky. */
   function changed(li, p, refreshColor) {
     app.state.isSample = false;
-    noteEdit(p.id); hideGetStarted();
+    noteEdit(p.id);
     $('#sample-note').hidden = true;
     app.commit();
     const sm = summary(p), color = FL.colorFor(p, app.scene.theme);
@@ -395,7 +395,7 @@
 
   /** Playback bar ⤓ (or E): open the panel at "Render size & export". */
   function openExport() {
-    hideGetStarted();
+    if (FL.wizard && FL.wizard.isOpen()) FL.wizard.close();
     app.setPanel && app.setPanel(true);
     const sec = $('#sec-share'); sec.open = true;
     sec.scrollIntoView({ block: 'start', behavior: 'auto' });
@@ -526,14 +526,16 @@
   function applyState(next) {
     app.state.people = next.people; app.state.isSample = !!next.isSample;
     if (next.settings) app.state.settings = next.settings;
+    app.state.extra = next.extra || {}; // 2.0: unknown top-level fields of an imported file are kept
     openId = next.openId || null;
     app.commit(); app.replay(); renderPeople(); syncSettings(); updateSizeInfo(); updateMusic(); app.syncAudio();
+    if (FL.wizard) FL.wizard.refresh();
   }
   function replace(next, msg, label) {
     writeUndo({ label, at: new Date().toISOString(), state: FL.model.serialize(app.state) });
     applyState(next);
-    hideGetStarted();
     toast(msg, undoReplace);
+    if (FL.wizard) FL.wizard.onReplaced(label); // 2.0: the guide moves on (an imported file opens the summary)
   }
   function undoReplace() {
     const snap = undoSnap || readUndo(); if (!snap) return;
@@ -591,21 +593,10 @@
     });
   }
 
-  // ---------- Get started (first run) ----------
-  function hideGetStarted() { const g = $('#get-started'); if (g && !g.hidden) g.hidden = true; }
-  function bindGetStarted() {
-    const g = $('#get-started');
-    if (!app.firstRun) return;
-    g.hidden = false;
-    $('#gs-close').onclick = hideGetStarted;
-    $('#gs-example').onclick = () => { hideGetStarted(); app.replay(); };
-    $('#gs-me').onclick = () => { startFresh(); app.setPanel && app.setPanel(true); };
-    $('#gs-import').onclick = () => $('#file-import').click();
-  }
-
   function startFresh() {
     const me = FL.model.makePerson({ role: 'Me', colorIdx: 2 });
     replace({ people: [me], isSample: false, openId: me.id }, 'A fresh, quiet sky. Start with your birth year.', 'start fresh');
+    if (FL.wizard && FL.wizard.isOpen()) return;
     const inp = document.querySelector(`[data-id="${me.id}"] [data-f=birth]`); inp && inp.focus();
   }
 
@@ -647,17 +638,23 @@
 
   function init(a) {
     app = a;
-    bindSettings(); bindShare(); bindFfmpeg(); bindMusic(); bindData(); bindGetStarted();
+    bindSettings(); bindShare(); bindFfmpeg(); bindMusic(); bindData();
     $('#btn-add').onclick = () => {
       const list = app.state.people;
       const p = FL.model.makePerson({ role: list.some((q) => q.role === 'Me') ? 'Mom' : 'Me', colorIdx: FL.model.nextColorIdx(list) });
       list.push(p); openId = p.id; app.state.isSample = false;
-      app.commit(); renderPeople(); noteEdit(p.id); hideGetStarted();
+      app.commit(); renderPeople(); noteEdit(p.id);
       const inp = document.querySelector(`[data-id="${p.id}"] [data-f=name]`); inp && inp.focus();
     };
     renderPeople(); syncSettings(); updateSizeInfo(); updateMusic(); syncSaveStatus();
     window.addEventListener('resize', updateSizeInfo);
   }
 
-  FL.ui = { init, renderPeople, syncSettings, toast, updateSizeInfo, openExport, syncSaveStatus: () => app && syncSaveStatus(), undoReplace };
+  FL.ui = {
+    init, renderPeople, syncSettings, toast, updateSizeInfo, openExport, syncSaveStatus: () => app && syncSaveStatus(), undoReplace,
+    // 2.0: used by the guided setup (wizard.js)
+    startFresh: () => startFresh(), loadExample: () => $('#btn-sample').click(), importFile: () => $('#file-import').click(),
+    backup: () => backup(), hasOwnData: () => hasOwnData(), updateMusic: () => updateMusic(), noteEdit: (id) => noteEdit(id),
+    refreshAll() { renderPeople(); syncSettings(); updateSizeInfo(); updateMusic(); },
+  };
 })();

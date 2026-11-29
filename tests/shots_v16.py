@@ -11,7 +11,7 @@ moments = json.loads(sys.argv[4]) if len(sys.argv) > 4 else None
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1440, "height": 900}); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto("http://localhost:8765/index.html?sample=full"); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(800)
+    pg.goto("http://localhost:8765/index.html?sample=full&editor=1"); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(800)
     if fam:
         data = open(fam).read()
         pg.evaluate("(t) => { const n = FL.model.deserialize(JSON.parse(t)); FLApp.state.people = n.people; FLApp.state.settings = n.settings; FLApp.commit(); }", data)

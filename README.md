@@ -1,4 +1,4 @@
-# Family Lifelines
+# Lifelines
 
 *by PrimeCrew Software*
 
@@ -6,7 +6,7 @@
 
 ## What it is
 
-Family Lifelines is a small, private web app that turns the people in your life into an animated night sky. Each person is a glowing line that rises through the years. When someone passes away, their line stops and becomes a star that stays in the sky. When someone drifts out of your life, their line leaves the field. At the end, the stars join into a family constellation with your own closing words. You can save the result as an image or a video to share.
+Lifelines is a small, private web app that turns the people in your life into an animated night sky. Each person is a glowing line that rises through the years. When someone passes away, their line stops and becomes a star that stays in the sky. When someone drifts out of your life, their line leaves the field. At the end, the stars join into a family constellation with your own closing words. You can save the result as an image or a video to share.
 
 It runs entirely in your browser. There's no account, no server and no upload: **nothing leaves your browser.**
 
@@ -14,7 +14,7 @@ It runs entirely in your browser. There's no account, no server and no upload: *
 
 *All screenshots use the built-in, clearly labelled example family. They are not real people.*
 
-**Version 1.6.3** · **Publisher:** PrimeCrew Software · full history in [CHANGELOG.md](CHANGELOG.md)
+**Version 2.0.0** · **Publisher:** PrimeCrew Software · full history in [CHANGELOG.md](CHANGELOG.md)
 
 ## What it does
 
@@ -49,10 +49,15 @@ It runs entirely in your browser. There's no account, no server and no upload: *
 
 **Privacy**
 - Your family is saved only in this browser (`localStorage`, music in IndexedDB). The panel header shows **Saved on this device · Back up**; Back up downloads a JSON copy, and a gentle, once-per-session reminder suggests it after a few edits.
+- **Check for updates**: About (and *How this works*) shows the version you have, e.g. *You have v2.0.0 · Check for updates on GitHub*. It is a plain link to the [releases page](https://github.com/primecrew/Lifelines/releases) that opens in a new tab; the app itself never checks online or makes any network call.
 - **Undo for big changes**: Import, Start fresh and Load example keep a full snapshot (people and settings). An Undo button stays at the top of the panel until the next such change, even after a reload, and Undo can be redone. Importing over your own family asks first, with a Back up button.
 
-**Getting started**
-- On first launch, a **Get started** card offers *Start with me*, *See the example* (clearly labelled example data) or *Import a file*. On phones the preview starts in 9:16.
+**Guided setup (2.0)**
+- A step-by-step guide walks you through nine short steps: **Welcome** (start fresh, see the clearly labelled example, or import a file), **You**, **Family** (quick-add buttons for Mom, Dad, Partner, Child, Sibling, Grandparent, Pet and Friend; type and side are set for you), **Connections** (only asked when the sky can't work it out: a child's other parent, whose pet, the year Mom and Dad got together), **Life events** (Still here, Passed away, Drifted apart, Reconnected), **Look & feel**, **Music & words**, **Preview** (with *Tell it from…*) and **Export** (image, 16:9 or 9:16 video, quality, JSON backup; advanced options tucked away).
+- The sky updates live beside the guide. On phones the guide is a bottom sheet with the sky peeking above it.
+- Opening the app again (or importing a file) shows a **summary**: one card per step with counts and ⚠ warnings, e.g. “Family · 9 people ⚠1”. Click a card to jump to that step.
+- Every step has **Advanced · Open full editor**, which opens the full panel with every setting. ✦ (or the G key) brings the guide back. Back/Next, Alt+←/→ and Esc work from the keyboard.
+- The guide edits the same family file as the full editor. The file format is unchanged, older files load as before, and fields the app doesn't know are kept when you save.
 - Problems are shown right under the field (red border, read out by screen readers), with a ⚠ on the person's card.
 - No build step, no dependencies, no backend, no CDN: plain HTML, Canvas 2D and JavaScript.
 
@@ -60,11 +65,12 @@ It runs entirely in your browser. There's no account, no server and no upload: *
 
 - **Double-click `index.html`.** It works straight from disk (the scripts are classic, not ES modules, for that reason).
 - Or serve the folder: run `serve.sh` / `serve.bat`, or `python3 -m http.server 8000`, then open <http://localhost:8000>.
-- The app opens with a **Get started** card over the labelled example family: start with yourself, look at the example, or import a file.
+- The app opens with the **guided setup** over the labelled example family: start with yourself, look at the example, or import a file. Add `?editor=1` to the address to go straight to the full editor.
 
 ## Recent changes
 
-- **1.6.3**: Get started card, Undo/Redo for Import, Start fresh and Load example, import confirmation, save status and Back up, Export button and progress overlay, errors shown next to each field, birth years in Whose story, plainer labels, and a calmer whole-sky ending.
+- **2.0.0**: guided setup in nine steps, a summary page when you come back, a phone bottom sheet, unknown fields kept in your file, and a *Check for updates* link in About.
+- **1.6.3**: Get started card (now part of the guided setup), Undo/Redo for Import, Start fresh and Load example, import confirmation, save status and Back up, Export button and progress overlay, errors shown next to each field, birth years in Whose story, plainer labels, and a calmer whole-sky ending.
 - **1.6.2**: PrimeCrew Software branding (footer, About, page metadata, export tags), and a short copyright notice.
 - **1.6.1**: a gentler parents' join (now a slider), people who drift apart leave the field, pets in the kinship constellation.
 - **1.6.0**: kinship lines, Whose story, imagined future, built-in ambient music and chimes, closing words, vertical 9:16, parents' lines join, sway, "How this works" help.
@@ -90,7 +96,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every version back to 1.0.
    - *Family tree (auto, default)*: Me in the center. Partner and kids sit right beside you. Mom's side goes to the left and Dad's side to the right, with parents and then grandparents further out. Friends go in the outermost lanes, drawn with a slimmer, softer, sparkling line.
    - *Manual*: the list order is left → right (use the ← → buttons, which only appear in this layout).
    - **Show friends** (Look & feel) hides or shows all friends and acquaintances.
-3. **Playback bar:** play/pause (Space), replay (R), scrub (← →), speed 0.2×–2.0× (default 1.0×), and **Export** (⤓ or E) to jump to image and video export. `P` toggles the panel.
+3. **Playback bar:** play/pause (Space), replay (R), scrub (← →), speed 0.2×–2.0× (default 1.0×), and **Export** (⤓ or E) to jump to image and video export. `P` toggles the panel, `G` the guided setup.
 4. **Story & timing:**
    - First year (auto) and today (the present year).
    - **End year**: defaults to now and can go up to 60 years ahead. The story slows gently to a stop there.
@@ -145,6 +151,7 @@ See [CHANGELOG.md](CHANGELOG.md) for every version back to 1.0.
 | `js/exporter.js` | sizes, PNG, WebCodecs + MediaRecorder video, frames zip |
 | `js/ffmpegcmd.js`, `js/zip.js` | native ffmpeg command builder, zip writer |
 | `js/ui.js` | side panel |
+| `js/wizard.js` | the guided setup (steps, summary) over the same state |
 | `js/main.js` | state, playback loop, high-DPI sizing, shortcuts |
 
 The camera keeps "now" at a fixed height and scrolls the sky down as years pass, so the lines rise; at the end it eases back to show every life at once.
@@ -169,7 +176,7 @@ It's a static folder — drop it on any static host:
 
 ## Publisher
 
-Family Lifelines is by **PrimeCrew Software**.
+Lifelines is by **PrimeCrew Software**.
 
 If a stand-alone Windows installer or shortcut is added later, it will use Publisher = PrimeCrew Software, and the shortcut will go in a Start menu folder named "PrimeCrew Software".
 
@@ -185,11 +192,12 @@ python3 -m http.server 8765 &   # from the project root
 .venv/bin/python tests/test_v16.py    # kinship lines, whose story, imagined future, built-in sound in export, closing words, vertical, parents' lines join, sway
 .venv/bin/python tests/test_v161.py   # 1.6.1: subtler parents' join (+ old boolean files), drifting lines leave the field, pets in the constellation (+ tests/out/v161-*.png)
 .venv/bin/python tests/test_v162.py   # 1.6.2: PrimeCrew Software branding (footer, About, metadata, JSON publisher, old imports, PNG tEXt, ffmpeg tags)
-.venv/bin/python tests/test_v163.py   # 1.6.3: Get started, Undo/Redo + import confirm, save status + backup nudge, export button/overlay, field errors, Whose story years, labels, calmer ending (+ tests/out/v163-*.png)
+.venv/bin/python tests/test_v163.py   # 1.6.3: first run, Undo/Redo + import confirm, save status + backup nudge, export button/overlay, field errors, Whose story years, labels, calmer ending (+ tests/out/v163-*.png)
+.venv/bin/python tests/test_v20.py    # 2.0: guided setup (every step), summary page, keyboard/aria, import + undo, unknown fields kept, Check for updates link (no network calls), phone bottom sheet (+ tests/out/v20-*.png)
 .venv/bin/python tests/make_docs.py   # regenerates docs/ screenshots + sample video from the example family (needs ffmpeg)
 ```
 
-The 1.6 tests load a fictional example family from `tests/fixtures/example-family-tests.json`. Set `FL_FAMILY=/path/to/file.json` to run them against another export.
+The 1.6 tests load a fictional example family from `tests/fixtures/example-family-tests.json`. Set `FL_FAMILY=/path/to/file.json` to run them against another export. The older suites open the app with `?editor=1` (full editor, no guide).
 
 ## Known limitations
 

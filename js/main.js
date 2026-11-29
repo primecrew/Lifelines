@@ -114,13 +114,16 @@
     $('btn-panel').setAttribute('aria-expanded', String(open));
   };
   app.setPanel = setPanel;
-  $('btn-panel').onclick = () => setPanel(document.body.classList.contains('panel-hidden'));
+  $('btn-panel').onclick = () => { if (FL.wizard && FL.wizard.isOpen()) { FL.wizard.close(); return; } setPanel(document.body.classList.contains('panel-hidden')); };
   $('btn-export-open').onclick = () => FL.ui.openExport();
   $('btn-close').onclick = () => setPanel(false);
   if (window.innerWidth < 820) setPanel(false);
 
   window.addEventListener('keydown', (e) => {
     if (e.target.closest('input, textarea, select')) return;
+    // 2.0: Space / Enter on a focused button, link or summary press it (no play/pause)
+    if ((e.code === 'Space' || e.key === 'Enter') && e.target.closest('button, a, summary, [role=button]')) return;
+    if (e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.closest('#wizard')) return; // step keys in the guide
     const tl = app.scene.tl;
     if (e.code === 'Space') { e.preventDefault(); app.toggle(); }
     else if (e.key === 'ArrowRight') app.seek(app.s + tl.total / 50);
@@ -128,6 +131,7 @@
     else if (e.key === 'r' || e.key === 'R') app.replay();
     else if (e.key === 'p' || e.key === 'P') setPanel(document.body.classList.contains('panel-hidden'));
     else if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey) FL.ui.openExport();
+    else if ((e.key === 'g' || e.key === 'G') && !e.ctrlKey && !e.metaKey && !e.altKey && FL.wizard) (FL.wizard.isOpen() ? FL.wizard.close() : FL.wizard.open());
   });
 
   // fade the control bar when idle
@@ -145,7 +149,9 @@
   // ---- loop ----
   app.commit();
   FL.ui.init(app);
+  if (FL.wizard) FL.wizard.init(app); // 2.0: guided setup (Welcome on a first visit, the summary for a saved sky)
   document.querySelectorAll('.app-version').forEach((e) => (e.textContent = 'v' + M.VERSION.replace(/\.0$/, '')));
+  document.querySelectorAll('.app-version-full').forEach((e) => (e.textContent = 'v' + M.VERSION)); // About / Help: 'You have v2.0.0 · Check for updates'
   let last = realNow();
   function frame() {
     const now = realNow();

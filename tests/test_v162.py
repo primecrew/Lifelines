@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tests", "out"); os.makedirs(OUT, exist_ok=True)
-URL = "http://localhost:8765/index.html?sample=full"
+URL = "http://localhost:8765/index.html?sample=full&editor=1"
 res = []
 def check(n, c, info=""):
     res.append(bool(c)); print(("PASS " if c else "FAIL ") + n + (f"  [{info}]" if info else ""))
@@ -20,16 +20,16 @@ with sync_playwright() as p:
     pg.goto(URL); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(900)
     ev = pg.evaluate
 
-    check("version 1.6.3 (model)", ev("FL.model.VERSION") == "1.6.3")
+    check("version 2.0 (model)", ev("FL.model.VERSION") == "2.0.0")
     foot = pg.inner_text("footer.panel-foot")
-    check("footer: Lifelines v1.6.3 · PrimeCrew Software",
-          "Lifelines" in foot and "v1.6.3" in foot and "PrimeCrew Software" in foot, foot)
+    check("footer: Lifelines v2.0 · PrimeCrew Software",
+          "Lifelines" in foot and "v2.0" in foot and "PrimeCrew Software" in foot, foot)
     check("footer still mentions nothing leaves the browser", "Nothing leaves your browser" in foot)
 
     pg.evaluate("document.querySelector('#about').open = true")
     about = pg.inner_text("#about")
     check("About: app name, version, by PrimeCrew Software",
-          "Lifelines" in about and "v1.6.3" in about and "by PrimeCrew Software" in about, about)
+          "Lifelines" in about and "v2.0" in about and "by PrimeCrew Software" in about, about)
     check("About: what it does, privacy line, © 2026 PrimeCrew Software",
           "night sky" in about and "Nothing leaves your browser" in about and "© 2026 PrimeCrew Software" in about, about)
 
@@ -45,7 +45,7 @@ with sync_playwright() as p:
 
     exp = ev("FL.model.serialize(FLApp.state)")
     check("JSON export: app Lifelines and publisher PrimeCrew Software",
-          exp.get("app") == "Lifelines" and exp.get("publisher") == "PrimeCrew Software" and exp.get("appVersion") == "1.6.3",
+          exp.get("app") == "Lifelines" and exp.get("publisher") == "PrimeCrew Software" and exp.get("appVersion") == "2.0.0",
           str({k: exp.get(k) for k in ("app", "publisher", "appVersion", "version")}))
 
     # older family-lifelines files (no publisher, app name as before) still import

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tests", "out"); os.makedirs(OUT, exist_ok=True)
 FIX = os.path.join(ROOT, "tests", "fixtures")
-URL = "http://localhost:8765/index.html?sample=full"
+URL = "http://localhost:8765/index.html?sample=full&editor=1"
 results = []
 def check(name, cond, info=""):
     results.append((name, bool(cond))); print(("PASS " if cond else "FAIL ") + name + (f"  [{info}]" if info else ""), flush=True)
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     def ev(js): return pg.evaluate(js)
 
     # ---------- version + sample ----------
-    check("version 1.6.3 in footer + model", "v1.6.3" in pg.inner_text("footer.panel-foot") and ev("FL.model.VERSION") == "1.6.3", pg.inner_text("footer.panel-foot"))
+    check("version 2.0 in footer + model", "v2.0" in pg.inner_text("footer.panel-foot") and ev("FL.model.VERSION") == "2.0.0", pg.inner_text("footer.panel-foot"))
     names = ev("FLApp.state.people.map(p => FL.model.displayName(p))")
     check("example family: 13 people, labelled as example", len(names) == 13 and pg.is_visible("#sample-note"), ", ".join(names))
     sp = ev("FLApp.state.people.map(p => ({n: p.name || p.role, t: p.type, e: p.ending, j: p.joined, b: p.birth}))")
@@ -227,7 +227,7 @@ with sync_playwright() as p:
     data = ev("FL.model.serialize(FLApp.state)")
     data = json.loads(data) if isinstance(data, str) else data
     pe = data["people"][0]
-    check("export is schema v2 with new fields", data["version"] == 2 and data.get("appVersion", "").startswith("1.") and all(k in pe for k in ("type", "side", "joined", "ending")))
+    check("export is schema v2 with new fields", data["version"] == 2 and data.get("appVersion", "").startswith("2.") and all(k in pe for k in ("type", "side", "joined", "ending")))
     v1 = {"app": "family-lifelines", "version": 1, "people": [
         {"id": "a", "name": "Me", "role": "Me", "birth": 1980, "death": None, "colorIdx": 0},
         {"id": "b", "name": "Oma", "role": "Grandma", "birth": 1920, "death": 2001, "colorIdx": 1},

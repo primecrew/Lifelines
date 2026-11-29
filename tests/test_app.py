@@ -6,7 +6,7 @@ import base64, json, os, sys, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = "http://localhost:8765/index.html?sample=full"
+URL = "http://localhost:8765/index.html?sample=full&editor=1"
 OUT = os.path.join(ROOT, "tests", "out"); os.makedirs(OUT, exist_ok=True)
 DOCS = os.path.join(ROOT, "docs")
 results = []

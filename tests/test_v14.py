@@ -1,7 +1,7 @@
 """v1.4 checks: parents-meeting animation. Needs server on :8765. Run: .venv/bin/python tests/test_v14.py"""
 import sys
 from playwright.sync_api import sync_playwright
-URL = "http://localhost:8765/index.html?sample=full"
+URL = "http://localhost:8765/index.html?sample=full&editor=1"
 res = []
 def check(n, c): res.append(bool(c)); print(("PASS " if c else "FAIL ") + n)
 with sync_playwright() as p:

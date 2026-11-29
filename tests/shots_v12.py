@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 OUT = sys.argv[1] if len(sys.argv) > 1 else "tests/out"
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1400, "height": 900})
-    pg.goto("http://localhost:8765/index.html"); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(800)
+    pg.goto("http://localhost:8765/index.html?editor=1"); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(800)
     def still(name, w, h, when, settings=None):
         if settings: pg.evaluate(f"Object.assign(FLApp.state.settings, {json.dumps(settings)}); FLApp.commit()")
         url = pg.evaluate(f"(() => {{ const tl = FLApp.scene.tl; const s = {when}; return FL.exporter.renderStill(FLApp.scene, s, {w}, {h}, 9).toDataURL('image/png'); }})()")

@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tests", "out"); os.makedirs(OUT, exist_ok=True)
-URL = "http://localhost:8765/index.html?sample=full"
+URL = "http://localhost:8765/index.html?sample=full&editor=1"
 FAMILY = os.environ.get("FL_FAMILY", os.path.join(ROOT, "tests", "fixtures", "example-family-tests.json"))  # fictional example family
 res = []
 def check(n, c, info=""): res.append(bool(c)); print(("PASS " if c else "FAIL ") + n + (f"  [{info}]" if info else ""))
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     ev = pg.evaluate
 
     # ---------- version + defaults ----------
-    check("version 1.6.3 (model + footer)", ev("FL.model.VERSION") == "1.6.3" and "v1.6.3" in pg.inner_text("footer.panel-foot"))
+    check("version 2.0 (model + footer)", ev("FL.model.VERSION") == "2.0.0" and "v2.0" in pg.inner_text("footer.panel-foot"))
     d = ev("FL.model.defaultSettings()")
     check("new options default so older files look the same", d["kinshipLines"] is True and d["parentsJoin"] == 0.3 and d["imaginedFuture"] is False and d["storyOf"] is None
           and d["musicSource"] == "file" and d["chimes"] is False and d["closingTitle"] == "" and d["sway"] == 1)

@@ -1,7 +1,7 @@
 """Render stills at chosen story times via the app's own exporter (exact pixel sizes)."""
 import base64, sys
 from playwright.sync_api import sync_playwright
-URL = "http://localhost:8765/index.html"
+URL = "http://localhost:8765/index.html?editor=1"
 out = sys.argv[1] if len(sys.argv) > 1 else "tests/out"
 with sync_playwright() as p:
     b = p.chromium.launch()

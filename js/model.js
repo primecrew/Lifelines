@@ -7,14 +7,15 @@
  * musicSource, chimes, closingTitle. Missing or invalid values fall back to the defaults.
  * 1.6.1: parentsJoin is now an amount 0..1 (default 0.3); a saved boolean loads as true → 0.3, false → 0.
  * 1.6.2: JSON exports include app: 'Lifelines' and publisher: 'PrimeCrew Software' (ignored on import).
- * 1.6.3: no schema change; fieldErrors() tells the editor which field each problem belongs to. */
+ * 1.6.3: no schema change; fieldErrors() tells the editor which field each problem belongs to.
+ * 2.0.0: no schema change; the guided setup (wizard.js) edits the same people and settings. */
 (function () {
   'use strict';
   const FL = (window.FL = window.FL || {});
   const { clamp, uid } = FL.util;
   const L = () => FL.layout;
 
-  const VERSION = '1.6.3';
+  const VERSION = '2.0.0';
   const APP_NAME = 'Lifelines';
   const PUBLISHER = 'PrimeCrew Software';
   const SCHEMA = 2;
@@ -164,7 +165,8 @@
 
   // ---------- persistence ----------
   function serialize(state) {
-    return { app: APP_NAME, publisher: PUBLISHER, version: SCHEMA, appVersion: VERSION, savedAt: new Date().toISOString(), isSample: !!state.isSample, people: state.people, settings: state.settings };
+    // 2.0: fields this version doesn't know (from a newer app or another tool) are written back unchanged
+    return Object.assign({}, state.extra || {}, { app: APP_NAME, publisher: PUBLISHER, version: SCHEMA, appVersion: VERSION, savedAt: new Date().toISOString(), isSample: !!state.isSample, people: state.people, settings: state.settings });
   }
   function sanitizeYear(v) { const n = Number(v); return v === null || v === '' || v === undefined || !Number.isFinite(n) ? null : Math.round(n); }
   /** Accepts parsed JSON (schema v1 or v2), returns a clean state or throws a friendly Error. */
@@ -174,11 +176,13 @@
     if (ver > SCHEMA) console.warn(`File is from a newer version (schema ${ver}); loading what we understand.`);
     const ROLES = L().ROLES;
     const legacyRole = { Grandma: 'Grandma', Grandpa: 'Grandpa' };
+    const PERSON_KEYS = new Set(['id', 'name', 'role', 'customRole', 'type', 'side', 'birth', 'joined', 'death', 'ending', 'left', 'back', 'together', 'via', 'otherParent', 'color', 'colorIdx']);
+    const unknown = (o, known) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => !known.has(k) && !k.startsWith('_') && k !== '__proto__'));
     const people = obj.people.slice(0, 80).map((p, i) => {
       const role = ROLES.includes(p.role) ? p.role : legacyRole[p.role] || 'Custom';
       const death = sanitizeYear(p.death);
       const endings = Object.keys(L().ENDINGS);
-      return makePerson({
+      return Object.assign(unknown(p, PERSON_KEYS), makePerson({
         id: typeof p.id === 'string' ? p.id : uid(),
         name: String(p.name || '').slice(0, 40), role,
         customRole: String(p.customRole || (ROLES.includes(p.role) ? '' : p.role || '')).slice(0, 30),
@@ -190,7 +194,7 @@
         otherParent: typeof p.otherParent === 'string' && p.otherParent ? p.otherParent.slice(0, 40) : null,
         color: typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : null,
         colorIdx: Number.isInteger(p.colorIdx) ? p.colorIdx : i,
-      });
+      }));
     });
     const settings = Object.assign(defaultSettings(), obj.settings || {});
     if (ver < 2) {
@@ -201,7 +205,9 @@
     if (!FL.themes[settings.theme]) settings.theme = 'neon';
     cleanSettings(settings, people);
     settings.ffmpeg = Object.assign({}, defaultSettings().ffmpeg, settings.ffmpeg || {});
-    return { people, settings, isSample: !!obj.isSample };
+    const TOP_KEYS = new Set(['app', 'publisher', 'version', 'appVersion', 'savedAt', 'isSample', 'people', 'settings']);
+    const extra = Object.fromEntries(Object.entries(obj).filter(([k]) => !TOP_KEYS.has(k) && k !== '__proto__'));
+    return { people, settings, isSample: !!obj.isSample, extra };
   }
   /** 1.6 options: type-check and default them (older files simply don't have them). */
   function cleanSettings(st, people) {

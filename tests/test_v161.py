@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tests", "out"); os.makedirs(OUT, exist_ok=True)
-URL = "http://localhost:8765/index.html?sample=full"
+URL = "http://localhost:8765/index.html?sample=full&editor=1"
 FAMILY = os.environ.get("FL_FAMILY", os.path.join(ROOT, "tests", "fixtures", "example-family-tests.json"))  # fictional example family
 W, H = 1920, 1080
 res = []
@@ -45,7 +45,7 @@ with sync_playwright() as p:
     ev = pg.evaluate
     fam = json.load(open(FAMILY))
 
-    check("version 1.6.3 (model + footer)", ev("FL.model.VERSION") == "1.6.3" and "v1.6.3" in pg.inner_text("footer.panel-foot"))
+    check("version 2.0 (model + footer)", ev("FL.model.VERSION") == "2.0.0" and "v2.0" in pg.inner_text("footer.panel-foot"))
 
     # ---------- old boolean setting import ----------
     imp = ev("""(() => { const D = (v) => FL.model.deserialize({ version: 2, people: [], settings: v === undefined ? {} : { parentsJoin: v } }).settings.parentsJoin;

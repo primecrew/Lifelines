@@ -11,15 +11,16 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tests", "out"); os.makedirs(OUT, exist_ok=True)
 URL = "http://localhost:8765/index.html"
+URL_ED = URL + "?editor=1"  # 2.0: straight to the full editor (no guided setup)
 FAMILY = os.environ.get("FL_FAMILY", os.path.join(ROOT, "tests", "fixtures", "example-family-tests.json"))  # fictional example family
 res = []
 def check(n, c, info=""): res.append(bool(c)); print(("PASS " if c else "FAIL ") + n + (f"  [{info}]" if info else ""), flush=True)
 
-def fresh_page(b, w, h):
+def fresh_page(b, w, h, url=URL):
     ctx = b.new_context(viewport={"width": w, "height": h}, accept_downloads=True)
     pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: m.type == "error" and errs.append(m.text))
-    pg.goto(URL); pg.evaluate("localStorage.clear(); sessionStorage.clear()"); pg.reload(); pg.wait_for_timeout(900)
+    pg.goto(url); pg.evaluate("localStorage.clear(); sessionStorage.clear()"); pg.reload(); pg.wait_for_timeout(900)
     return ctx, pg, errs
 
 shots = []
@@ -34,18 +35,19 @@ with sync_playwright() as p:
     ctx, pg, errs = fresh_page(b, 1280, 800)
     ev = pg.evaluate
 
-    check("version 1.6.3 (model + footer + About)", ev("FL.model.VERSION") == "1.6.3" and "v1.6.3" in pg.inner_text("footer.panel-foot") and "PrimeCrew Software" in pg.inner_text("footer.panel-foot"))
+    check("version 2.0 (model + footer)", ev("FL.model.VERSION") == "2.0.0" and "v2.0" in pg.text_content("footer.panel-foot") and "PrimeCrew Software" in pg.text_content("footer.panel-foot"))
 
-    # ---------- first run: Get started ----------
-    gs_txt = pg.inner_text("#get-started") if pg.is_visible("#get-started") else ""
-    check("first run shows the Get started card with three choices", pg.is_visible("#gs-me") and pg.is_visible("#gs-example") and pg.is_visible("#gs-import"), gs_txt[:60])
-    check("…the example is clearly labeled as example data", "example data" in gs_txt.lower() and "example data" in pg.inner_text("#sample-note").lower())
+    # ---------- first run: Get started (2.0: the guided setup's Welcome step) ----------
+    gs_txt = pg.inner_text("#wizard") if pg.is_visible("#wizard") else ""
+    check("first run shows the Welcome step with three choices", pg.is_visible("#gs-me") and pg.is_visible("#gs-example") and pg.is_visible("#gs-import"), gs_txt[:60])
+    check("…the example is clearly labeled as example data", "example data" in gs_txt.lower() and "example data" in pg.text_content("#sample-note").lower())
     check("header status says it is example data, saved on this device", pg.inner_text("#save-status") == "Example data · saved on this device" and pg.is_visible("#btn-backup"))
     shot(pg, "v163-get-started-1280.png")
     pg.click("#gs-example"); pg.wait_for_timeout(150)
-    check("'See the example' closes the card and keeps the example", not pg.is_visible("#get-started") and ev("FLApp.state.isSample") is True)
+    check("'See the example' moves on to the preview and keeps the example", ev("FL.wizard.current()") == "preview" and ev("FLApp.state.isSample") is True)
     pg.reload(); pg.wait_for_timeout(700)
-    check("the card does not come back once something is saved", not pg.is_visible("#get-started"))
+    check("Welcome does not come back once something is saved (the summary does)", ev("FL.wizard.current()") == "summary" and not pg.is_visible("#gs-me"))
+    pg.goto(URL_ED); pg.wait_for_timeout(700)  # the rest uses the full editor
 
     # ---------- Import (nothing to lose: no confirm), then Undo / Redo ----------
     v0 = ev("FLApp.state.people.length")
@@ -204,12 +206,14 @@ with sync_playwright() as p:
 
     # ---------- phone ----------
     ctx, pg, errs = fresh_page(b, 390, 844); ev = pg.evaluate
-    check("phone first run: 9:16 preview and the Get started card", ev("FLApp.state.settings.renderPreset") == "story" and pg.is_visible("#get-started .gs-card"))
-    bx = pg.locator("#get-started .gs-card").bounding_box()
-    check("…the card fits the screen", bx["x"] >= 0 and bx["x"] + bx["width"] <= 390 and bx["y"] >= 0 and bx["y"] + bx["height"] <= 844, str(bx))
+    check("phone first run: 9:16 preview and the Welcome step", ev("FLApp.state.settings.renderPreset") == "story" and pg.is_visible("#wizard #gs-me"))
+    bx = pg.locator("#wizard").bounding_box()
+    check("…the guide fits the screen", bx["x"] >= 0 and bx["x"] + bx["width"] <= 390 and bx["y"] >= 0 and bx["y"] + bx["height"] <= 844, str(bx))
     shot(pg, "v163-get-started-390.png")
     pg.click("#gs-me"); pg.wait_for_timeout(500)
-    check("'Start with me' opens the panel with an empty Me card", not ev("document.body.classList.contains('panel-hidden')") and ev("FLApp.state.people.length") == 1 and not pg.is_visible("#get-started"))
+    check("'Start with me' goes to the You step with an empty Me", ev("FL.wizard.current()") == "you" and ev("FLApp.state.people.length") == 1 and not pg.is_visible("#gs-me"))
+    pg.click("#wz-editor"); pg.wait_for_timeout(500)
+    check("…and 'Open full editor' shows the panel with the Me card", pg.is_visible("#panel") and not pg.is_visible("#wizard") and pg.is_visible("#people > li:nth-child(1)"))
     pg.locator("#people > li:nth-child(1) [data-f=birth]").fill("3020"); pg.wait_for_timeout(150)
     shot(pg, "v163-validation-390.png")
     pg.locator("#people > li:nth-child(1) [data-f=birth]").fill("1980")

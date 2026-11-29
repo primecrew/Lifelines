@@ -7,7 +7,7 @@ subprocess.run([os.path.join(ROOT, ".venv", "bin", "python"), os.path.join(ROOT,
 shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1440, "height": 900})
-    pg.goto("http://localhost:8765/index.html"); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(800)
+    pg.goto("http://localhost:8765/index.html?editor=1"); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(800)
     # panel: open a drifted + reconnected card, Story and Caption sections
     pg.evaluate("FLApp.pause && FLApp.pause(); FLApp.seek ? FLApp.seek(FLApp.scene.tl.timeOfYear(2016)) : 0")
     pg.evaluate("document.querySelectorAll('#sec-story, #sec-caption').forEach(d => d.open = true)")

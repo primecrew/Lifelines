@@ -24,21 +24,11 @@
         <label class="speed" title="Speed">
           <select id="speed" aria-label="Speed"><option value="0.2">0.2×</option><option value="0.3">0.3×</option><option value="0.4">0.4×</option><option value="0.5">0.5×</option><option value="0.6">0.6×</option><option value="0.7">0.7×</option><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1.0" selected>1.0×</option><option value="1.1">1.1×</option><option value="1.2">1.2×</option><option value="1.3">1.3×</option><option value="1.4">1.4×</option><option value="1.5">1.5×</option><option value="1.6">1.6×</option><option value="1.7">1.7×</option><option value="1.8">1.8×</option><option value="1.9">1.9×</option><option value="2.0">2.0×</option></select>
         </label>
+        <button id="btn-guide" class="icon-btn" title="Guided setup (G)" aria-label="Open the guided setup"><span aria-hidden="true">✦</span></button>
         <button id="btn-export-open" class="icon-btn" title="Save an image or video (E)" aria-label="Save an image or video"><span aria-hidden="true">⤓</span></button>
         <button id="btn-panel" class="icon-btn" title="Show / hide the panel" aria-label="Toggle panel" aria-expanded="true">☰</button>
       </div>
 
-      <section id="get-started" class="get-started" aria-labelledby="gs-title" hidden>
-        <div class="gs-card">
-          <button id="gs-close" class="icon-btn subtle gs-close" aria-label="Close" title="Close">✕</button>
-          <h2 id="gs-title">Welcome to Lifelines</h2>
-          <p>The people in your life as glowing lines in a night sky. Everything stays on this device.</p>
-          <button id="gs-me" class="btn primary wide">Start with me</button>
-          <button id="gs-example" class="btn wide">See the example <span class="muted">(example data, not a real family)</span></button>
-          <button id="gs-import" class="btn wide">Import a file…</button>
-          <p class="hint">You can change your mind any time under <i>Your data</i>.</p>
-        </div>
-      </section>
     </main>
 
     <aside id="panel" aria-label="Your sky">
@@ -52,6 +42,7 @@
             <button id="btn-backup" class="link-btn" type="button" title="Download your family and settings as a JSON file">Back up</button>
             <button id="btn-undo-replace" class="link-btn undo" type="button" hidden>Undo</button>
           </div>
+          <button id="btn-guide-panel" class="btn small guide-btn" type="button">✦ Guided setup</button>
         </div>
         <button id="btn-close" class="icon-btn subtle" aria-label="Hide panel" title="Hide panel">✕</button>
       </header>
@@ -80,6 +71,7 @@
               <li><b>Kinship lines.</b> Faint dashed lines join stars who were family: children to both parents, partners to each other. Pets are family too: each pet is joined to you (or to the person it is related through). At the end they also reach the people still here, so the family closes as one constellation.</li>
               <li><b>Whose story.</b> Retells the whole sky from someone else’s point of view. That person moves to the center, ages count from their birth, and everyone else is placed around them as their parents, partners, children and so on. They need a birth year, and real names make the labels read well from every point of view.</li>
               <li><b>Imagined years.</b> Turn on <i>Show years after today as imagined</i> (Look &amp; feel) and anything after today is drawn with dashed, fainter lines.</li>
+              <li><b>Updates.</b> You have <span class="app-version-full">v2.0.0</span>. <a id="help-updates" class="update-link" href="https://github.com/primecrew/Lifelines/releases" target="_blank" rel="noopener noreferrer">Check for updates on GitHub</a> opens the releases page in a new tab; the app itself never checks online.</li>
               <li><b>Closing words.</b> Pick a ready-made title and line under <i>Closing words &amp; caption</i>, or write your own.</li>
             </ul>
           </details>
@@ -265,8 +257,9 @@
 
         <details class="help" id="about">
           <summary>About</summary>
-          <p class="about-name">Lifelines <span class="app-version">v1.6.3</span></p>
+          <p class="about-name">Lifelines <span class="app-version">v2.0</span></p>
           <p class="about-by">by PrimeCrew Software</p>
+          <p class="about-update">You have <span class="app-version-full">v2.0.0</span> · <a id="about-updates" class="update-link" href="https://github.com/primecrew/Lifelines/releases" target="_blank" rel="noopener noreferrer">Check for updates on GitHub</a></p>
           <p>A private visualization of the people in your life as glowing lifelines in a night sky.</p>
           <p>Nothing leaves your browser.</p>
           <p>© 2026 PrimeCrew Software</p>
@@ -275,7 +268,26 @@
 
       <footer class="panel-foot">
         <span class="foot-privacy">🔒 Nothing leaves your browser. Your family is saved only on this device.</span>
-        <span class="app-brand">Lifelines <span class="app-version">v1.6.3</span> · PrimeCrew Software</span>
+        <span class="app-brand">Lifelines <span class="app-version">v2.0</span> · PrimeCrew Software</span>
+      </footer>
+    </aside>
+
+    <!-- 2.0: the guided setup. A front end over the same state; the panel above stays fully available. -->
+    <aside id="wizard" class="wizard" aria-label="Guided setup" hidden>
+      <header class="wz-head">
+        <div class="wz-top">
+          <span class="wz-brand">Lifelines <span class="muted">· guided setup</span></span>
+          <button id="wz-editor" class="link-btn" type="button" title="All settings in one panel (Esc)">Advanced · Open full editor</button>
+        </div>
+        <div id="wz-status-slot"></div>
+        <nav aria-label="Steps"><ol id="wz-steps" class="wz-steps"></ol></nav>
+      </header>
+      <div id="wz-body" class="wz-body"></div>
+      <div id="wz-nudge-slot"></div>
+      <footer class="wz-foot">
+        <button id="wz-back" class="btn" type="button">Back</button>
+        <span id="wz-count" class="wz-count" aria-live="polite"></span>
+        <button id="wz-next" class="btn primary" type="button">Next</button>
       </footer>
     </aside>
   </div>
@@ -315,6 +327,7 @@
   <script src="js/zip.js"></script>
   <script src="js/exporter.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/wizard.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0 — 2026-11-18
+- **Guided setup:** a nine-step guide beside the live sky: Welcome (start fresh, the clearly labelled example, or import; “Everything stays on this device”), You (name, birth year, today's year), Family (quick-add Mom, Dad, Partner, Child, Sibling, Grandparent, Pet, Friend with name, role and year; type and side are set automatically), Connections (only when needed: a child's other parent, a partner's relatives, whose pet, the year Mom and Dad got together), Life events (Still here / Passed away / Drifted apart / Reconnected, with years), Look & feel (four moods plus glow, sway and name size), Music & words (none, built-in ambient or your file; chimes; closing words), Preview (with *Tell it from…*) and Export (image, 16:9 or 9:16 video, quality, JSON backup; advanced options tucked away).
+- **Summary when you come back:** reopening a saved sky or importing a file shows one card per step with counts and warnings (“Family · 9 people ⚠1”); a card jumps to its step.
+- **The full editor stays:** every step has *Advanced · Open full editor*. ✦ in the playback bar, *✦ Guided setup* in the panel, or the G key reopens the guide. `?editor=1` opens straight to the editor.
+- **Keyboard and screen readers:** Back/Next, Alt+←/→, Esc; each step's heading gets focus; steps, cards and fields have labels; problems are marked under their field. Space/Enter on a focused button now presses it instead of toggling playback.
+- **Phones:** the guide is a bottom sheet with a peek of the sky above it.
+- 1.6.3's Undo for big changes, the import confirmation, save status and the backup reminder all work inside the guide.
+- **Check for updates:** About and *How this works* show the version you have (“You have v2.0.0 · Check for updates on GitHub”). It is a plain link to the releases page that opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`); the app itself never checks online.
+- The page no longer shifts when a long guide step scrolls a field into view.
+- **No schema change:** older files load unchanged, and fields this version doesn't know (in the file, a person or the settings) are kept when you save.
+
 ## 1.6.3 — 2026-11-18
 - **Get started:** on first launch a small card offers *Start with me*, *See the example* (clearly labelled example data) or *Import a file*. On phones the preview starts in 9:16 so the sky fills the screen.
 - **Undo for big changes:** Import JSON, Start fresh and Load example keep a full snapshot of your people and settings. An *Undo* button stays at the top of the panel until the next such change (it survives a reload), and Undo can be redone. Importing over your own family first asks “Replace your current sky? Back it up first.” with a *Back up* button.
