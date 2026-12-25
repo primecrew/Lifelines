@@ -6,7 +6,7 @@
 
 ## What it is
 
-Lifelines is a small, private web app that turns the people in your life into an animated night sky. Each person is a glowing line that rises through the years. When someone passes away, their line stops and becomes a star that stays in the sky. When someone drifts out of your life, their line leaves the field. At the end, the stars join into a family constellation with your own closing words. You can save the result as an image or a video to share.
+Lifelines is a private, offline-first browser app that turns your **family tree**, friends, pets, and loved ones into an animated night-sky **timeline** and **memorial constellation**. Each person is a glowing lifeline rising through the years: when someone passes away, their line becomes a star that stays in the sky, and when someone drifts apart, their line leaves the field. At the end, the stars join together with optional ambient music and your own closing words. Export the result as a PNG image, an MP4 or WebM video (via WebCodecs), or a frames-and-ffmpeg package to share—built with plain HTML5 Canvas and vanilla JavaScript, with zero dependencies.
 
 It runs entirely in your browser. There's no account, no server and no upload: **nothing leaves your browser.**
 
